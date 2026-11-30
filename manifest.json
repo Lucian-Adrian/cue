@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Cue",
+  "version": "0.2.0",
+  "description": "Instant AI study cues on any page. One shortcut, zero background cost.",
+  "homepage_url": "https://github.com/Lucian-Adrian/cue",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.groq.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Cue: get a study cue (Alt+Shift+Q)",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_page": "options.html",
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+Q" } }
+  }
+}
