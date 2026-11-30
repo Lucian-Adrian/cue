@@ -1,123 +1,99 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cue — Settings</title>
-<style>
-  :root { color-scheme: dark; --bg:#0d0f13; --card:#151820; --line:#252a34; --fg:#e8ecf2; --muted:#9aa3b2; --accent:#34c38f; --err:#e5484d; }
-  * { box-sizing: border-box; }
-  body { font: 14px/1.5 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); max-width: 470px; margin: 40px auto; padding: 0 20px; }
-  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
-  .status { width: 8px; height: 8px; border-radius: 50%; background: #4b5260; display: inline-block; transition: background .2s; }
-  .status.ok { background: var(--accent); box-shadow: 0 0 0 3px #34c38f26; }
-  .status.err { background: var(--err); box-shadow: 0 0 0 3px #e5484d26; }
-  .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
-  .banner { background: #34c38f12; border: 1px solid #34c38f40; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px; color: #d5f5e7; display: none; }
-  .banner.on { display: block; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-  label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
-  label:first-child { margin-top: 0; }
-  input, select { width: 100%; background: #0f1218; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
-  input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
-  .seg label { margin: 0; text-align: center; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; color: #c4cbd6; font-size: 12.5px; transition: .15s; }
-  .seg input { display: none; }
-  .seg label:has(input:checked) { border-color: var(--accent); color: #fff; background: #34c38f18; }
-  .grp { display: none; }
-  .grp.on { display: block; }
-  .helper { margin-top: 5px; font-size: 12px; color: var(--muted); }
-  .helper a { color: var(--accent); text-decoration: none; }
-  .helper a:hover { text-decoration: underline; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .row { display: flex; gap: 8px; margin-top: 18px; }
-  button { flex: 1; background: var(--accent); color: #071912; border: 0; border-radius: 8px; padding: 9px 12px; font: 600 13px system-ui; cursor: pointer; transition: filter .15s; }
-  button:hover { filter: brightness(1.08); }
-  button:disabled { opacity: .5; cursor: default; filter: none; }
-  button.ghost { background: #0f1218; color: #d5dce6; border: 1px solid var(--line); }
-  #msg { margin-top: 12px; font-size: 12px; color: var(--muted); min-height: 18px; }
-  #msg.ok { color: var(--accent); }
-  #msg.err { color: #f28b82; }
-  .footer { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .keys { font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
-  kbd { background: #1a1f29; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font: 11px ui-monospace, monospace; color: #d5dce6; }
-  .link-btn { background: none; border: 0; color: var(--muted); font-size: 12px; padding: 2px 4px; flex: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
-  .link-btn:hover { color: var(--fg); filter: none; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cue settings</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="providers.js"></script>
+  <script defer src="options.js"></script>
 </head>
-<body>
-  <h1>Cue <span class="status" id="status" title="Connection status"></span></h1>
-  <p class="sub">Instant AI study cues on any page. One shortcut, zero background cost.</p>
-
-  <div class="banner" id="banner">1. Pick a provider. 2. Paste your API key. 3. Press <kbd>Alt+Shift+Q</kbd> on any page.</div>
-
-  <div class="card">
-    <div class="seg">
-      <label><input type="radio" name="method" value="groq">Groq</label>
-      <label><input type="radio" name="method" value="gemini">Gemini</label>
-      <label><input type="radio" name="method" value="proxy">Custom</label>
+<body class="settings-page">
+  <header>
+    <a class="logo" href="https://lucian-adrian.github.io/cue/" target="_blank" rel="noreferrer"><img src="icons/icon-48.png" alt="">Cue</a>
+    <a href="https://lucian-adrian.github.io/cue/demo.html" target="_blank" rel="noreferrer">Practice quiz ↗</a>
+  </header>
+  <main>
+    <h1>Settings</h1>
+    <div class="panel">
+      <fieldset id="settings" disabled>
+        <fieldset>
+          <legend>AI provider</legend>
+          <div class="providers">
+            <label><input type="radio" name="method" value="groq"><span>Groq</span></label>
+            <label><input type="radio" name="method" value="gemini"><span>Gemini</span></label>
+            <label><input type="radio" name="method" value="proxy"><span>Custom</span></label>
+          </div>
+        </fieldset>
+        <div class="field" id="g-groq">
+          <label for="groqKey">Groq API key</label>
+          <input id="groqKey" type="password" autocomplete="off" spellcheck="false">
+          <small><a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Get a Groq API key ↗</a></small>
+        </div>
+        <div class="field" id="g-gemini" hidden>
+          <label for="geminiKey">Gemini API key</label>
+          <input id="geminiKey" type="password" autocomplete="off" spellcheck="false">
+          <small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Get a Gemini API key ↗</a></small>
+        </div>
+        <div id="g-proxy" hidden>
+          <div class="field">
+            <label for="proxyUrl">OpenAI-compatible endpoint</label>
+            <input id="proxyUrl" type="url" placeholder="http://localhost:8317" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="proxyKey">API key <span class="muted">(if required)</span></label>
+            <input id="proxyKey" type="password" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="model">Model</label>
+            <button class="text-button" id="load-models" type="button">Load models</button>
+          </div>
+          <input id="model" list="models" autocomplete="off" spellcheck="false">
+          <datalist id="models"></datalist>
+        </div>
+        <div class="field-grid">
+          <div class="field" id="thinking-field" hidden>
+            <label for="thinking">Thinking</label>
+            <select id="thinking">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="">Provider default</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cueStyle">Answer display</label>
+            <select id="cueStyle">
+              <option value="both">Marker and explanation</option>
+              <option value="dot">Marker</option>
+              <option value="whisper">Explanation</option>
+              <option value="peek">Reveal when ready</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="save" type="button">Save settings</button>
+          <button class="secondary" id="test" type="button">Test model</button>
+        </div>
+      </fieldset>
+      <div id="message" role="status"></div>
     </div>
-
-    <div class="grp" id="g-groq">
-      <label for="groqKey">Groq API key</label>
-      <input id="groqKey" type="password" placeholder="gsk_…">
-      <div class="helper">Free tier, fastest start — <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Get a free Groq key →</a></div>
+    <div class="study-tools">
+      <section aria-labelledby="shortcuts-title">
+        <h2 id="shortcuts-title">Shortcuts</h2>
+        <div class="shortcuts">
+          <span><kbd>Alt+Shift+Q</kbd> Get a cue</span>
+          <span><kbd>&quot;</kbd> Show or hide</span>
+          <span><kbd>Esc</kbd> Clear</span>
+        </div>
+      </section>
+      <section class="actions" aria-labelledby="history-title">
+        <h2 id="history-title">Study history</h2>
+        <button class="secondary" id="export" type="button">Export to Anki</button>
+      </section>
     </div>
-
-    <div class="grp" id="g-gemini">
-      <label for="geminiKey">Gemini API key</label>
-      <input id="geminiKey" type="password" placeholder="AIza…">
-      <div class="helper">Vision + reasoning — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Get a Gemini key →</a></div>
-    </div>
-
-    <div class="grp" id="g-proxy">
-      <label for="proxyUrl">OpenAI-compatible base URL</label>
-      <input id="proxyUrl" placeholder="http://localhost:11434">
-      <label for="proxyKey">API key (optional)</label>
-      <input id="proxyKey" type="password" placeholder="Bearer token if required">
-    </div>
-
-    <label for="model">Model</label>
-    <input id="model" list="models" autocomplete="off">
-    <datalist id="models"></datalist>
-
-    <div class="grid2">
-      <div>
-        <label for="thinking">Thinking</label>
-        <select id="thinking">
-          <option value="low">low</option>
-          <option value="medium">medium</option>
-          <option value="high">high</option>
-          <option value="">off / default</option>
-        </select>
-      </div>
-      <div>
-        <label for="cueStyle">Cue style</label>
-        <select id="cueStyle">
-          <option value="both">dot + whisper</option>
-          <option value="dot">dot only</option>
-          <option value="whisper">whisper only</option>
-          <option value="peek">attempt-first (peek)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row">
-      <button class="ghost" id="test" type="button">Test connection</button>
-      <button id="save" type="button">Save</button>
-    </div>
-    <div id="msg" role="status" aria-live="polite"></div>
-  </div>
-
-  <div class="footer">
-    <div class="keys">
-      <span><kbd>Alt+Shift+Q</kbd> cue</span>
-      <span><kbd>"</kbd> toggle</span>
-      <span><kbd>Esc</kbd> clear</span>
-    </div>
-    <button class="link-btn" id="export" type="button">Export Anki TSV</button>
-  </div>
-
-  <script src="options.js"></script>
+  </main>
 </body>
 </html>

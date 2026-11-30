@@ -1,5 +1,5 @@
-# Security Policy
+# Security policy
 
-Cue stores API keys only in local browser storage (`chrome.storage.local`) and never transmits data to any Cue-operated server.
+Cue stores API keys in local extension storage. Page scripts cannot read that storage. When invoked, Cue sends the study material to the configured AI provider. Use HTTPS for remote custom endpoints where available.
 
-To report a security issue, open a private security advisory on GitHub rather than a public issue.
+[Report security issues privately on GitHub](https://github.com/Lucian-Adrian/cue/security/advisories/new). Include the version and steps to reproduce using sample data.

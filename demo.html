@@ -1,80 +1,70 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cue — Demo Practice Quiz</title>
-<style>
-  :root { --bg:#f6f8fa; --card:#ffffff; --line:#d8dee4; --fg:#1b1f24; --muted:#57606a; --accent:#34c38f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0d0f13; --card:#151820; --line:#252a34; --fg:#e8ecf2; --muted:#9aa3b2; --accent:#34c38f; }
-  }
-  * { box-sizing: border-box; }
-  body { font: 15px/1.55 system-ui, -apple-system, sans-serif; max-width: 640px; margin: 36px auto; padding: 0 20px; background: var(--bg); color: var(--fg); }
-  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.02em; }
-  .banner { background: #34c38f16; border: 1px solid #34c38f44; border-radius: 10px; padding: 11px 14px; font-size: 13px; margin: 12px 0 22px; color: var(--fg); }
-  .que, .card { border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; padding: 16px 18px; background: var(--card); }
-  .qtext { font-weight: 600; margin-bottom: 10px; }
-  .ablock label { display: block; padding: 4px 0; cursor: pointer; }
-  select { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
-  kbd { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font: 12px ui-monospace, monospace; }
-  .muted { color: var(--muted); font-size: 13.5px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cue practice quiz | Moodle-style examples</title>
+  <meta name="description" content="Try Cue on a Moodle-style practice quiz with multiple choice, multiple answers, and dropdown questions.">
+  <link rel="canonical" href="https://lucian-adrian.github.io/cue/demo.html">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icons/icon-32.png" type="image/png">
 </head>
-<body>
-  <h1>Cue demo practice quiz</h1>
-  <div class="banner">
-    <strong>How to test locally:</strong> In <code>chrome://extensions</code> (or <code>brave://extensions</code>), open Cue → <strong>Details</strong> → enable <strong>Allow access to file URLs</strong>. Then press <kbd>Alt+Shift+Q</kbd> (or select one question first). Press <kbd>"</kbd> to toggle cues, <kbd>Esc</kbd> to clear.
-  </div>
-
-  <div class="que">
-    <div class="qtext">1. (Multiple choice) What is the chemical symbol for sodium?</div>
-    <div class="ablock">
-      <div class="answer">
-        <label><input type="radio" name="q1"> a. So</label>
-        <label><input type="radio" name="q1"> b. Na</label>
-        <label><input type="radio" name="q1"> c. Sd</label>
-        <label><input type="radio" name="q1"> d. N</label>
+<body class="site quiz">
+  <header class="site-header">
+    <a class="logo" href="https://lucian-adrian.github.io/cue/"><img src="icons/icon-48.png" alt="">Cue</a>
+    <nav aria-label="Main"><a href="https://lucian-adrian.github.io/cue/#install">Install</a><a href="https://github.com/Lucian-Adrian/cue">GitHub</a></nav>
+  </header>
+  <main>
+    <h1>Practice quiz</h1>
+    <p class="muted">Try the questions, then click Cue or press <kbd>Alt+Shift+Q</kbd> to check.</p>
+    <section class="que panel">
+      <fieldset>
+        <legend class="qtext">What is the chemical symbol for sodium?</legend>
+        <div class="ablock">
+          <label><input type="radio" name="sodium">So</label>
+          <label><input type="radio" name="sodium">Na</label>
+          <label><input type="radio" name="sodium">Sd</label>
+          <label><input type="radio" name="sodium">N</label>
+        </div>
+      </fieldset>
+    </section>
+    <section class="que panel">
+      <fieldset>
+        <legend class="qtext">Which of these numbers are prime?</legend>
+        <div class="ablock">
+          <label><input type="checkbox">9</label>
+          <label><input type="checkbox">11</label>
+          <label><input type="checkbox">15</label>
+          <label><input type="checkbox">17</label>
+        </div>
+      </fieldset>
+    </section>
+    <section class="que panel">
+      <div class="qtext">Binary search on a sorted array runs in
+        <select aria-label="Binary search complexity">
+          <option value="">Choose…</option>
+          <option>O(n)</option>
+          <option>O(log n)</option>
+          <option>O(n log n)</option>
+          <option>O(1)</option>
+        </select>
+        time.
       </div>
-    </div>
-  </div>
-
-  <div class="que">
-    <div class="qtext">2. (Multi-select) Which of these are prime numbers?</div>
-    <div class="ablock">
-      <div class="answer">
-        <label><input type="checkbox"> 9</label>
-        <label><input type="checkbox"> 11</label>
-        <label><input type="checkbox"> 15</label>
-        <label><input type="checkbox"> 17</label>
+      <div class="qtext">HTTP status
+        <select aria-label="HTTP status code">
+          <option value="">Choose…</option>
+          <option>200</option>
+          <option>301</option>
+          <option>404</option>
+        </select>
+        means Not Found.
       </div>
-    </div>
-  </div>
-
-  <div class="que">
-    <div class="qtext">3. (Dropdown) Binary search on a sorted array runs in
-      <select>
-        <option value="">Choose…</option>
-        <option value="1">O(n)</option>
-        <option value="2">O(log n)</option>
-        <option value="3">O(n log n)</option>
-        <option value="4">O(1)</option>
-      </select>
-      time, and HTTP status
-      <select>
-        <option value="">Choose…</option>
-        <option value="1">200</option>
-        <option value="2">301</option>
-        <option value="3">404</option>
-      </select>
-      means Not Found.
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="qtext">4. (General reading comprehension — select this block and press Alt+Shift+Q)</div>
-    <p class="muted">TCP provides reliable, ordered delivery over IP using sequence numbers, acknowledgments, and retransmissions, whereas UDP sends independent datagrams without a handshake or delivery guarantee.</p>
-    <p><strong>Question:</strong> Which transport protocol avoids a connection handshake for lower latency?</p>
-  </div>
+    </section>
+    <section class="panel">
+      <h2>Review a selection</h2>
+      <p class="muted">Highlight the question and press <kbd>Alt+Shift+Q</kbd>.</p>
+      <p>Which transport protocol, TCP or UDP, sends datagrams without a connection handshake?</p>
+    </section>
+  </main>
 </body>
 </html>

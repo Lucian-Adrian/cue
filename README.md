@@ -1,71 +1,43 @@
-# Cue
+# Cue · Moodle practice quiz extension
 
-**Instant AI study cues on any page. One shortcut, zero background cost.**
+[![Cue shows why 11 and 17 are prime in a practice quiz](media/cue-preview.png)](https://lucian-adrian.github.io/cue/)
 
-Press `Alt+Shift+Q` on a practice quiz, flashcard, or reading page to get a small green cue next to the likely answer. Nothing runs in the background until you ask.
+Cue helps you check your work on Moodle practice quizzes and study pages. Try a question, get a suggestion and a short explanation, then export useful answers to Anki.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-34c38f.svg)
-![Manifest V3](https://img.shields.io/badge/manifest-v3-1f6feb.svg)
-![Zero Dependencies](https://img.shields.io/badge/dependencies-0-34c38f.svg)
-![Chrome & Brave](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave-orange.svg)
+**[Download for Chrome or Brave](https://github.com/Lucian-Adrian/cue/releases/latest)** · **[Try a sample without an API key](https://lucian-adrian.github.io/cue/)** · **[Open the practice quiz](https://lucian-adrian.github.io/cue/demo.html)**
 
-## Why Cue
+## Install
 
-| | Cue | Typical polling extension |
-|---|---|---|
-| Idle CPU / RAM | **0%** (injects on demand only) | Polls every tab on a timer |
-| Permissions | `activeTab` + narrow API hosts | `<all_urls>` |
-| Build step | **None** — load the folder directly | Webpack / bundlers |
-| Code size | ~35 KB total (including icons), readable in 5 minutes | Hundreds of KB to MB |
-| Manifest | Native MV3 (Chrome & Brave) | Often MV2 or mixed |
-| Providers | Groq, Gemini, any OpenAI-compatible API | Usually locked to one |
-| Page safety | `textContent` only, no `innerHTML` | Varies |
+1. Download `cue-v*.zip` from [Releases](https://github.com/Lucian-Adrian/cue/releases/latest) and unzip it.
+2. Open `chrome://extensions` or `brave://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the folder that contains `manifest.json`.
+4. In **Cue Settings**, choose a provider, enter your key if required, and click **Test model**, then **Save settings**.
+5. Open the [practice quiz](https://lucian-adrian.github.io/cue/demo.html) and click Cue in the toolbar or press <kbd>Alt+Shift+Q</kbd>.
 
-### Built for studying
-- **Structured & general pages**: parses multi-question Moodle practice quizzes (`.que` / `.qtext` / `.ablock`), multiple choice, multi-select, `<select>` dropdowns, KaTeX/MathJax math, and question images, and works on any highlighted text on any web page.
-- **Attempt-first (peek) mode**: fetch the cue hidden, try the question yourself, then press `"` to reveal.
-- **Anki export**: automatically keeps your last 200 study cues locally and exports them as `cue-anki.tsv` in one click.
+## Choose a provider
 
-## Install in 30 seconds
+| Provider | Setup |
+| --- | --- |
+| Groq | Get a [Groq API key](https://console.groq.com/keys). Cue defaults to `openai/gpt-oss-20b` with low reasoning for text questions. |
+| Gemini | Get a [Google AI Studio key](https://aistudio.google.com/apikey). Cue defaults to `gemini-4-hydrogen` with **Low** thinking. Model access depends on your key. Use **Load models** to see your catalog. |
+| Custom | Enter the base URL for CLIProxyAPI, Ollama, or an OpenAI-compatible endpoint. Add its client key if required. Use **Load models** to find a model ID, then test your selection. |
 
-1. Clone or download this repo:
-   ```bash
-   git clone https://github.com/Lucian-Adrian/cue.git
-   ```
-2. Open `chrome://extensions` (or `brave://extensions`) and enable **Developer mode**.
-3. Click **Load unpacked** and select the `cue` folder.
-4. The options page opens on first run. Paste an API key, click **Test connection**, then press `Alt+Shift+Q` on any page.
+Cue supports Moodle multiple choice, multiple answers, and dropdowns. Highlight a question on any normal web page to review just that selection. Choose **Reveal when ready** in Settings to hide the next cue until you press <kbd>"</kbd>. Press <kbd>Esc</kbd> to clear it. **Export to Anki** in Settings downloads your recent study cues as a two-column TSV.
 
-## Providers
+## Privacy
 
-- **Groq (free tier, fastest start)**: get a free key at [console.groq.com/keys](https://console.groq.com/keys), paste `gsk_…`, and use `openai/gpt-oss-20b` (or click **Test connection** to load all available models).
-- **Gemini (vision + reasoning)**: get a key in [Google AI Studio](https://aistudio.google.com/apikey), paste `AIza…`, and pick your preferred model from the loaded list.
-- **Custom OpenAI-compatible**: works with local Ollama (`http://localhost:11434`), local proxies (`http://localhost:8317`), or any remote HTTPS OpenAI-compatible endpoint (requests host permission on demand).
-
-## Keyboard shortcuts
-
-| Key | Action |
-|---|---|
-| `Alt+Shift+Q` | Get a cue for the page (or just your highlighted selection) |
-| `"` | Hide or show cues (also reveals in attempt-first peek mode) |
-| `Esc` | Clear all cues from the page |
-
-You can rebind `Alt+Shift+Q` anytime at `chrome://extensions/shortcuts`.
-
-## Privacy & security
-
-- API keys stay in `chrome.storage.local` on your device only.
-- Page text (and a cropped question image when present) is sent **only** to the provider you configured, and **only** when you press the shortcut.
-- Zero telemetry, zero analytics, zero Cue servers.
-- Renders into pages strictly via `textContent` (no `innerHTML`).
-- Use Cue only where AI assistance is permitted; you are responsible for following your institution's rules.
+Cue reads the active page when you click the toolbar button or use its shortcut. Study text and a question image, when available and supported by the model, go to your selected provider. API keys and up to 200 study entries are stored in local extension storage. Cue has zero telemetry and runs without a Cue server. Use it for practice or wherever AI assistance is permitted.
 
 ## Troubleshooting
 
-- **Testing `demo.html` locally**: enable **Allow access to file URLs** on Cue's extension details page.
-- **`429` rate limit**: wait a few seconds or switch providers/models in Settings.
-- **Custom remote URL fails to fetch**: click **Test connection** or **Save** in Settings so Chrome can grant host permission for that origin.
+- **Shortcut does nothing.** Check `chrome://extensions/shortcuts` or `brave://extensions/shortcuts`. Browser settings and some protected pages block extension scripts.
+- **The model is unavailable.** Click **Load models**, check your model ID and account access, and try **Test model** again.
+- **Local copy of the quiz.** For a `file://` URL, turn on **Allow access to file URLs** in Cue’s extension details. The hosted quiz works without that setting.
 
-## License
+## Contributing
 
-[MIT](LICENSE)
+Cue uses plain JavaScript and Manifest V3 with no build step. See [AGENTS.md](AGENTS.md) for the file map, smoke test, and release checklist. For a bug, include browser and provider model, plus reproduction steps using a sample question. Keep keys and private course material out of the report.
+
+If Cue helps you study, [give it a star](https://github.com/Lucian-Adrian/cue) or share the [sample quiz](https://lucian-adrian.github.io/cue/) with a classmate.
+
+[MIT license](LICENSE) · [Security reporting](SECURITY.md)

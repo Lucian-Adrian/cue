@@ -1,161 +1,113 @@
-const MODEL_DEFAULTS = {
-  groq: 'openai/gpt-oss-20b',
-  gemini: 'gemini-2.5-flash',
-  proxy: 'llama3.2'
-};
-
-const DEFAULTS = {
-  method: 'groq',
-  geminiKey: '',
-  groqKey: '',
-  proxyUrl: '',
-  proxyKey: '',
-  models: { ...MODEL_DEFAULTS },
-  thinking: 'low',
-  cueStyle: 'both'
-};
-
 const $ = id => document.getElementById(id);
+const form = $('settings');
 const fields = ['geminiKey', 'groqKey', 'proxyUrl', 'proxyKey', 'thinking', 'cueStyle'];
-let state = structuredClone(DEFAULTS);
-let currentMethod = DEFAULTS.method;
+let state;
+let currentMethod;
 
-const selectedMethod = () => document.querySelector('[name=method]:checked').value;
-
-function setStatus(kind, text) {
-  const s = $('status');
-  s.className = 'status' + (kind ? ' ' + kind : '');
-  const m = $('msg');
-  m.className = kind || '';
-  m.textContent = text;
+function status(message, kind = '') {
+  $('message').textContent = message;
+  $('message').className = kind;
 }
 
-function updateBanner() {
-  const hasAny = Boolean($('groqKey').value.trim() || $('geminiKey').value.trim() || $('proxyUrl').value.trim());
-  $('banner').classList.toggle('on', !hasAny);
-}
-
-function showMethod(m) {
-  state.models[currentMethod] = $('model').value.trim() || MODEL_DEFAULTS[currentMethod];
-  currentMethod = m;
-  ['groq', 'gemini', 'proxy'].forEach(k => $('g-' + k).classList.toggle('on', k === m));
-  $('model').value = state.models[m] || MODEL_DEFAULTS[m];
+function showMethod(method) {
+  currentMethod = method;
+  for (const name of Object.keys(MODEL_DEFAULTS)) $('g-' + name).hidden = name !== method;
+  $('thinking-field').hidden = method === 'groq';
+  $('model').value = state.models[method];
   $('models').replaceChildren();
 }
 
-async function ensureHostPermission(urlStr) {
-  if (!urlStr) return true;
-  try {
-    const u = new URL(urlStr);
-    if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return true;
-    const origin = `${u.origin}/*`;
-    const has = await chrome.permissions.contains({ origins: [origin] });
-    if (has) return true;
-    return await chrome.permissions.request({ origins: [origin] });
-  } catch {
-    return false;
-  }
-}
-
-async function save(silent = false) {
-  const m = selectedMethod();
-  state.models[m] = $('model').value.trim() || MODEL_DEFAULTS[m];
-  const data = {
-    method: m,
-    models: { ...state.models },
-    ...Object.fromEntries(fields.map(f => [f, $(f).value.trim()]))
+function readForm() {
+  return {
+    method: currentMethod,
+    models: { ...state.models, [currentMethod]: $('model').value.trim() },
+    ...Object.fromEntries(fields.map(id => [id, $(id).value.trim()]))
   };
-  if (m === 'proxy' && data.proxyUrl && !silent) {
-    const granted = await ensureHostPermission(data.proxyUrl);
-    if (!granted) setStatus('err', 'Host permission denied for custom URL.');
-  }
-  await chrome.storage.local.set(data);
-  updateBanner();
-  if (!silent) {
-    setStatus('', 'Saved.');
-    setTimeout(() => { if ($('msg').textContent === 'Saved.') $('msg').textContent = ''; }, 1500);
+}
+
+function validate(data) {
+  provider(data);
+  if (!data.models[data.method]) throw new Error('Enter a model or choose one from the provider list.');
+}
+
+function requestHost(data) {
+  if (data.method !== 'proxy') return Promise.resolve(true);
+  const { protocol, hostname } = new URL(proxyBase(data.proxyUrl));
+  const origin = `${protocol}//${hostname}/*`;
+  return chrome.permissions.request({ origins: [origin] });
+}
+
+async function run(button, work) {
+  form.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  try {
+    await work();
+  } catch (e) {
+    status(e.name === 'TimeoutError' ? 'The provider took too long. Try again.' : e.message, 'error');
+  } finally {
+    form.disabled = false;
+    button.removeAttribute('aria-busy');
   }
 }
 
-chrome.storage.local.get().then(s => {
-  const models = { ...MODEL_DEFAULTS, ...(s.models || {}) };
-  if (s.model && !s.models) models[s.method || DEFAULTS.method] = s.model;
-  state = { ...DEFAULTS, ...s, models };
-  currentMethod = state.method;
-  fields.forEach(f => ($(f).value = state[f] ?? ''));
-  const radio = document.querySelector(`[name=method][value=${state.method}]`) || document.querySelector('[name=method]');
-  radio.checked = true;
-  ['groq', 'gemini', 'proxy'].forEach(k => $('g-' + k).classList.toggle('on', k === state.method));
-  $('model').value = state.models[state.method] || MODEL_DEFAULTS[state.method];
-  updateBanner();
+async function init() {
+  state = makeSettings(await chrome.storage.local.get());
+  for (const id of fields) $(id).value = state[id];
+  form.querySelectorAll('[name=method]').forEach(radio => {
+    radio.checked = radio.value === state.method;
+    radio.addEventListener('change', () => {
+      state.models[currentMethod] = $('model').value.trim();
+      showMethod(radio.value);
+      status('');
+    });
+  });
+  showMethod(state.method);
+  form.disabled = false;
+}
+
+$('save').onclick = () => run($('save'), async () => {
+  const data = readForm();
+  validate(data);
+  if (!await requestHost(data)) throw new Error('Allow Cue to connect to your custom endpoint.');
+  await chrome.storage.local.set(data);
+  state = data;
+  status('Settings saved.', 'success');
 });
 
-document.querySelectorAll('[name=method]').forEach(r => {
-  r.onchange = () => { showMethod(selectedMethod()); save(true); };
-});
-
-[...fields, 'model'].forEach(id => {
-  $(id).addEventListener('change', () => save(true));
-});
-
-$('save').onclick = () => save(false);
-
-$('test').onclick = async () => {
-  const btn = $('test');
-  btn.disabled = true;
-  setStatus('', 'Testing connection…');
-  try {
-    const m = selectedMethod();
-    let res, ids = [];
-    if (m === 'gemini') {
-      const k = $('geminiKey').value.trim();
-      if (!k) throw new Error('Paste a Gemini API key first.');
-      res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': k } });
-      if (!res.ok) throw new Error(`${res.status}: ${res.status === 401 || res.status === 403 ? 'key rejected' : 'request failed'}`);
-      const d = await res.json();
-      ids = (d.models || []).filter(x => x.supportedGenerationMethods?.includes('generateContent')).map(x => x.name.replace('models/', '')).sort();
-    } else if (m === 'groq') {
-      const k = $('groqKey').value.trim();
-      if (!k) throw new Error('Paste a Groq API key first.');
-      res = await fetch('https://api.groq.com/openai/v1/models', { headers: { authorization: `Bearer ${k}` } });
-      if (!res.ok) throw new Error(`${res.status}: ${res.status === 401 ? 'key rejected' : 'request failed'}`);
-      const d = await res.json();
-      ids = (d.data || []).map(x => x.id).sort();
-    } else {
-      const base = $('proxyUrl').value.trim().replace(/\/$/, '');
-      if (!base) throw new Error('Enter a base URL first.');
-      const granted = await ensureHostPermission(base);
-      if (!granted) throw new Error('Host permission was not granted.');
-      const k = $('proxyKey').value.trim();
-      res = await fetch(`${base}/v1/models`, { headers: k ? { authorization: `Bearer ${k}` } : {} });
-      if (!res.ok) throw new Error(`${res.status}: ${res.status === 401 ? 'key rejected' : 'endpoint error'}`);
-      const d = await res.json();
-      ids = (d.data || []).map(x => x.id).sort();
-    }
-    $('models').replaceChildren(...ids.map(id => new Option(id)));
-    if (ids.length && !ids.includes($('model').value.trim())) {
-      const pick = m === 'groq'
-        ? (ids.find(i => /gpt-oss-20b/i.test(i)) || ids[0])
-        : (ids.find(i => /gemini-2\.5|hydrogen/i.test(i)) || ids[0]);
-      $('model').value = pick;
-    }
-    await save(true);
-    setStatus('ok', `Connected · ${ids.length} models`);
-  } catch (e) {
-    setStatus('err', e.message || 'Connection failed');
-  } finally {
-    btn.disabled = false;
+$('test').onclick = () => run($('test'), async () => {
+  const data = readForm();
+  validate(data);
+  const permission = requestHost(data);
+  status('Waiting for the model…');
+  if (!await permission) throw new Error('Allow Cue to connect to your custom endpoint.');
+  const started = performance.now();
+  const response = await generate(data, 'What is 2 + 2? Return only a JSON object with the result as a quoted string in the answer field.');
+  if (parseReply(response).answer.trim() !== '4') {
+    throw new Error('The model responded, but its test answer was unexpected.');
   }
-};
+  status(`Model verified in ${((performance.now() - started) / 1000).toFixed(1)} s.`, 'success');
+});
+
+$('load-models').onclick = () => run($('load-models'), async () => {
+  const data = readForm();
+  const permission = requestHost(data);
+  status('Loading models…');
+  if (!await permission) throw new Error('Allow Cue to connect to your custom endpoint.');
+  const ids = await listModels(data);
+  $('models').replaceChildren(...ids.map(id => new Option(id)));
+  if (ids.length === 1 && !$('model').value) $('model').value = ids[0];
+  status(ids.length ? `${ids.length} models available. Open the Model field to choose one.` : 'The provider returned no models.');
+});
 
 $('export').onclick = async () => {
   const { history = [] } = await chrome.storage.local.get('history');
-  if (!history.length) return setStatus('', 'No study history yet.');
-  const clean = s => String(s || '').replace(/[\t\r\n]+/g, ' ').trim();
-  const tsv = history.map(h => `${clean(h.q)}\t${clean(h.answer)}${h.why ? ' — ' + clean(h.why) : ''}`).join('\n');
+  if (!history.length) return status('No study history yet.');
+  const clean = s => String(s ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+  const tsv = history.map(h => `${clean(h.q)}\t${clean(h.answer)}${h.why ? ' · ' + clean(h.why) : ''}`).join('\n');
   const url = URL.createObjectURL(new Blob([tsv], { type: 'text/tab-separated-values' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'cue-anki.tsv' });
-  a.click();
+  Object.assign(document.createElement('a'), { href: url, download: 'cue-anki.tsv' }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setStatus('ok', `Exported ${history.length} cards to cue-anki.tsv`);
+  status(`Exported ${history.length} Anki cards.`, 'success');
 };
+
+init().catch(() => status('Unable to read Cue settings.', 'error'));

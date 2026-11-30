@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cue | Moodle practice quiz extension for Chrome and Brave</title>
+  <meta name="description" content="Review Moodle practice quizzes and study pages with Cue, an open-source Chrome and Brave extension. Try a sample question and export your review to Anki.">
+  <link rel="canonical" href="https://lucian-adrian.github.io/cue/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cue | Moodle practice quiz extension">
+  <meta property="og:description" content="Answer a practice question, reveal a cue, and see why it fits. An open-source extension for Chrome and Brave.">
+  <meta property="og:url" content="https://lucian-adrian.github.io/cue/">
+  <meta property="og:image" content="https://lucian-adrian.github.io/cue/media/cue-preview.png">
+  <meta property="og:image:alt" content="Cue highlights the prime numbers 11 and 17 in a sample practice quiz.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icons/icon-32.png" type="image/png">
+  <script defer src="sample.js"></script>
+</head>
+<body class="site">
+  <header class="site-header">
+    <a class="logo" href="./"><img src="icons/icon-48.png" alt="">Cue</a>
+    <nav aria-label="Main"><a href="demo.html">Practice quiz</a><a href="https://github.com/Lucian-Adrian/cue">GitHub</a></nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Practice quizzes in your browser</h1>
+        <p>Try a Moodle question, reveal a cue, and save it for Anki. Cue works in Chrome and Brave with your choice of AI provider.</p>
+        <div class="actions">
+          <a class="button" href="#install">Install Cue</a>
+          <a class="button secondary" href="demo.html">Open practice quiz</a>
+        </div>
+      </div>
+      <section class="practice" aria-label="Interactive example">
+        <div>
+          <fieldset>
+            <legend>Which numbers are prime?</legend>
+            <label><input type="checkbox" value="9">9</label>
+            <label id="prime-11"><input type="checkbox" value="11">11</label>
+            <label><input type="checkbox" value="15">15</label>
+            <label id="prime-17"><input type="checkbox" value="17">17</label>
+          </fieldset>
+          <button class="secondary" id="sample-cue" type="button" aria-controls="sample-answer" aria-expanded="false">Reveal sample cue</button>
+          <p class="answer" id="sample-answer" role="status" hidden><strong>11 and 17.</strong> Both are divisible only by 1 and themselves.</p>
+        </div>
+      </section>
+    </div>
+    <section class="install" id="install">
+      <h2>Install in Chrome or Brave</h2>
+      <ol>
+        <li><a href="https://github.com/Lucian-Adrian/cue/releases/latest">Download the latest release ZIP</a> and extract it.</li>
+        <li>Open <code>chrome://extensions</code> or <code>brave://extensions</code> and enable <strong>Developer mode</strong>.</li>
+        <li>Choose <strong>Load unpacked</strong> and select the extracted folder.</li>
+        <li>In Cue Settings, configure Groq, Gemini, or your own OpenAI-compatible endpoint, then save.</li>
+        <li>Open the <a href="demo.html">practice quiz</a> and click Cue in the toolbar or press <kbd>Alt+Shift+Q</kbd>.</li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">MIT-licensed. <a href="https://github.com/Lucian-Adrian/cue">View the source and star Cue on GitHub</a>.</footer>
+</body>
+</html>
