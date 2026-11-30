@@ -28,6 +28,8 @@ Cue supports Moodle multiple choice, multiple answers, and dropdowns. Highlight 
 
 Cue reads the active page when you click the toolbar button or use its shortcut. Study text and a question image, when available and supported by the model, go to your selected provider. API keys and up to 200 study entries are stored in local extension storage. Cue has zero telemetry and runs without a Cue server. Use it for practice or wherever AI assistance is permitted.
 
+[Read the privacy policy](https://lucian-adrian.github.io/cue/privacy.html).
+
 ## Troubleshooting
 
 - **Shortcut does nothing.** Check `chrome://extensions/shortcuts` or `brave://extensions/shortcuts`. Browser settings and some protected pages block extension scripts.
