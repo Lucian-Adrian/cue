@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Retry one temporary connection or provider failure without switching models or sending study material to another service.
+
 ## 0.3.0
 
 - Rebranded Cue and added a public, key-free sample with a Moodle-style practice quiz.

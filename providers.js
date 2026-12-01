@@ -48,23 +48,46 @@ function provider(c) {
   };
 }
 
-async function providerJSON(url, headers, body) {
+const transientStatus = new Set([408, 500, 502, 503, 504]);
+const timeoutErrors = new Set(['TimeoutError', 'AbortError']);
+
+function providerMessage(error) {
+  if (timeoutErrors.has(error.name)) return 'No response from the provider. Try another model or provider in Cue settings.';
+  if (error.name === 'TypeError') return 'Cue couldn’t reach the provider. Check your connection or switch providers in Cue settings.';
+  return error.message;
+}
+
+async function requestProviderJSON(url, headers, body, timeout) {
   const r = await fetch(url, {
     method: body ? 'POST' : 'GET',
-    signal: AbortSignal.timeout(24000),
+    signal: AbortSignal.timeout(timeout),
     redirect: 'error',
     headers: body ? { ...headers, 'content-type': 'application/json' } : headers,
     body: body ? JSON.stringify(body) : undefined
   });
-  const d = await r.json().catch(() => ({}));
-  if (r.ok) return d;
+  if (r.ok) return r.json();
   const messages = {
     401: 'The provider rejected the API key.',
     403: 'The provider denied access. Check your key and model access.',
     404: 'The provider could not find this model or endpoint.',
     429: 'The provider rate limit was reached. Try again in a moment.'
   };
-  throw new Error(messages[r.status] || `The provider returned HTTP ${r.status}.`);
+  const message = transientStatus.has(r.status)
+    ? 'The provider is temporarily unavailable. Try another model or provider in Cue settings.'
+    : messages[r.status] || `The provider returned HTTP ${r.status}.`;
+  throw Object.assign(new Error(message), { status: r.status });
+}
+
+async function providerJSON(url, headers, body) {
+  if (!body) return requestProviderJSON(url, headers, body, 24000);
+
+  // Keep both attempts within Chrome's service worker fetch deadline.
+  try {
+    return await requestProviderJSON(url, headers, body, 13000);
+  } catch (error) {
+    if (!timeoutErrors.has(error.name) && error.name !== 'TypeError' && !transientStatus.has(error.status)) throw error;
+    return requestProviderJSON(url, headers, body, 13000);
+  }
 }
 
 async function listModels(c) {

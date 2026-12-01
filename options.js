@@ -43,7 +43,7 @@ async function run(button, work) {
   try {
     await work();
   } catch (e) {
-    status(e.name === 'TimeoutError' ? 'The provider took too long. Try again.' : e.message, 'error');
+    status(providerMessage(e), 'error');
   } finally {
     form.disabled = false;
     button.removeAttribute('aria-busy');

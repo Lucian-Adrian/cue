@@ -35,7 +35,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg.type === 'ask') {
     runAsk(msg).then(
       result => reply({ ok: true, ...result }),
-      e => reply({ ok: false, error: e.name === 'TimeoutError' ? 'The provider took too long. Try again.' : e.message })
+      e => reply({ ok: false, error: providerMessage(e) })
     );
     return true;
   }

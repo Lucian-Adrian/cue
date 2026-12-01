@@ -5,12 +5,13 @@ const { test } = require('node:test');
 
 const source = fs.readFileSync(require.resolve('./providers.js'), 'utf8');
 
-function fixture(body, status = 200) {
+function fixture(body, status = 200, firstError) {
   const requests = [];
   const context = vm.createContext({
     URL, AbortSignal,
     fetch: async (url, options) => {
       requests.push({ url, ...options, body: options.body && JSON.parse(options.body) });
+      if (requests.length === 1 && firstError) throw firstError;
       return { ok: status === 200, status, json: async () => body };
     }
   });
@@ -26,6 +27,25 @@ test('Gemini sends Hydrogen and low thinking, and skips thought parts', async ()
   assert.match(requests[0].url, /gemini-4-hydrogen:generateContent$/);
   assert.deepEqual(requests[0].body.generationConfig.thinkingConfig, { thinkingLevel: 'low' });
   assert.equal(reply, '{"answer":"4"}');
+});
+
+test('Gemini retries a timed-out completion with the same model', async () => {
+  const { run, requests } = fixture({ candidates: [{ content: { parts: [{ text: '{"answer":"4"}' }] } }] },
+    200, new DOMException('Timed out', 'TimeoutError'));
+  const reply = await run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test' }), 'Question')`);
+  assert.equal(reply, '{"answer":"4"}');
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].url, requests[1].url);
+  assert.deepEqual(requests[0].body, requests[1].body);
+});
+
+test('A temporary provider failure retries only once', async () => {
+  const { run, requests } = fixture({}, 503);
+  await assert.rejects(
+    run(`generate(makeSettings({ groqKey: 'test' }), 'Question')`),
+    /temporarily unavailable/
+  );
+  assert.equal(requests.length, 2);
 });
 
 test('Groq uses low reasoning and JSON output for the default text model', async () => {
