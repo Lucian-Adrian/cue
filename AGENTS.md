@@ -18,6 +18,6 @@ Provider keys belong in browser storage. Keep private URLs, keys, fetched study 
 
 ## Check a change
 
-Run `node --test` and load the repository unpacked in Chromium. Open the hosted practice quiz or your local copy with file access enabled. Use the toolbar button or shortcut. Expect markers for **Na**, **11**, and **17**, and dropdown cues for **O(log n)** and **404**. The quiz controls should keep their original values. Test **Reveal when ready** with the quote key and clear with Escape.
+Run `node --test` and load the repository unpacked in Chromium. Open the hosted practice quiz or your local copy with file access enabled. Use the toolbar button or `Alt+Q`. Expect markers for **Na**, **11**, and **17**, and dropdown cues for **O(log n)** and **404**. The quiz controls should keep their original values. Test **Reveal when ready** with `Alt+W` (or `"`) and clear with Escape.
 
 For a release, bump the manifest version and package only the extension files, license, demo and PNG icons. Run `bash release.sh` to produce a ZIP and SHA-256 file. Check the ZIP has `manifest.json` at its root, then attach both files to the corresponding GitHub release.

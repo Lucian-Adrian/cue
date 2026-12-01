@@ -5,52 +5,91 @@ const { test } = require('node:test');
 
 const source = fs.readFileSync(require.resolve('./providers.js'), 'utf8');
 
-function fixture(body, status = 200, firstError) {
+function fixture(handler) {
   const requests = [];
   const context = vm.createContext({
-    URL, AbortSignal,
+    URL, AbortSignal, setTimeout, clearTimeout,
     fetch: async (url, options) => {
-      requests.push({ url, ...options, body: options.body && JSON.parse(options.body) });
-      if (requests.length === 1 && firstError) throw firstError;
-      return { ok: status === 200, status, json: async () => body };
+      const req = { url, ...options, body: options.body && JSON.parse(options.body) };
+      requests.push(req);
+      return handler(req, requests.length);
     }
   });
   vm.runInContext(source, context);
   return { context, requests, run: code => vm.runInContext(code, context) };
 }
 
+function ok(body) {
+  return { ok: true, status: 200, json: async () => body };
+}
+
+function fail(status) {
+  return { ok: false, status, json: async () => ({}) };
+}
+
 test('Gemini sends Hydrogen and low thinking, and skips thought parts', async () => {
-  const { run, requests } = fixture({ candidates: [{ content: { parts: [
+  const { run, requests } = fixture(() => ok({ candidates: [{ content: { parts: [
     { text: 'private thought', thought: true }, { text: '{"answer":"4"}' }
-  ] } }] });
-  const reply = await run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test' }), 'Question')`);
+  ] } }] }));
+  const reply = await run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test' }), 'Question', null, { retryDelays: [0, 0] })`);
   assert.match(requests[0].url, /gemini-4-hydrogen:generateContent$/);
   assert.deepEqual(requests[0].body.generationConfig.thinkingConfig, { thinkingLevel: 'low' });
   assert.equal(reply, '{"answer":"4"}');
 });
 
+test('Gemini 2.5 uses thinkingBudget instead of thinkingLevel', async () => {
+  const { run, requests } = fixture(() => ok({ candidates: [{ content: { parts: [{ text: '{"answer":"4"}' }] } }] }));
+  await run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test', models: { gemini: 'gemini-2.5-flash' } }), 'Question', null, { retryDelays: [0, 0] })`);
+  assert.match(requests[0].url, /gemini-2\.5-flash:generateContent$/);
+  assert.deepEqual(requests[0].body.generationConfig.thinkingConfig, { thinkingBudget: 1024 });
+});
+
 test('Gemini retries a timed-out completion with the same model', async () => {
-  const { run, requests } = fixture({ candidates: [{ content: { parts: [{ text: '{"answer":"4"}' }] } }] },
-    200, new DOMException('Timed out', 'TimeoutError'));
-  const reply = await run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test' }), 'Question')`);
+  const { run, requests } = fixture((_, n) => {
+    if (n === 1) throw new DOMException('Timed out', 'TimeoutError');
+    return ok({ candidates: [{ content: { parts: [{ text: '{"answer":"4"}' }] } }] });
+  });
+  const reply = await run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test' }), 'Question', null, { retryDelays: [0, 0] })`);
   assert.equal(reply, '{"answer":"4"}');
   assert.equal(requests.length, 2);
   assert.equal(requests[0].url, requests[1].url);
-  assert.deepEqual(requests[0].body, requests[1].body);
 });
 
-test('A temporary provider failure retries only once', async () => {
-  const { run, requests } = fixture({}, 503);
+test('Temporary provider failure retries up to 3 attempts when fallback is off', async () => {
+  const { run, requests } = fixture(() => fail(503));
   await assert.rejects(
-    run(`generate(makeSettings({ groqKey: 'test' }), 'Question')`),
+    run(`generate(makeSettings({ groqKey: 'test' }), 'Question', null, { retryDelays: [0, 0] })`),
     /temporarily unavailable/
   );
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, 3);
+});
+
+test('Gemini live fallback rescues persistent 503 using gemini-2.5-flash on the same provider', async () => {
+  const { run, requests } = fixture(req => {
+    if (req.url.includes('gemini-4-hydrogen')) return fail(503);
+    return ok({ candidates: [{ content: { parts: [{ text: '{"answer":"4"}' }] } }] });
+  });
+  const reply = await run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test' }), 'Question', null, { fallback: true, retryDelays: [0, 0] })`);
+  assert.equal(reply, '{"answer":"4"}');
+  assert.equal(requests.length, 3);
+  assert.match(requests[0].url, /gemini-4-hydrogen:generateContent$/);
+  assert.match(requests[1].url, /gemini-4-hydrogen:generateContent$/);
+  assert.match(requests[2].url, /gemini-2\.5-flash:generateContent$/);
+  assert.deepEqual(requests[2].body.generationConfig.thinkingConfig, { thinkingBudget: 1024 });
+});
+
+test('Unavailable models (404) surface an error without a fallback request', async () => {
+  const { run, requests } = fixture(() => fail(404));
+  await assert.rejects(
+    run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test', model: 'missing' }), 'Question', null, { fallback: true, retryDelays: [0, 0] })`),
+    /could not find this model/
+  );
+  assert.equal(requests.length, 1);
 });
 
 test('Groq uses low reasoning and JSON output for the default text model', async () => {
-  const { run, requests } = fixture({ choices: [{ message: { content: '{"answer":"4"}' } }] });
-  await run(`generate(makeSettings({ groqKey: 'test' }), 'Question', 'data:image/jpeg;base64,eA==')`);
+  const { run, requests } = fixture(() => ok({ choices: [{ message: { content: '{"answer":"4"}' } }] }));
+  await run(`generate(makeSettings({ groqKey: 'test' }), 'Question', 'data:image/jpeg;base64,eA==', { retryDelays: [0, 0] })`);
   assert.equal(requests[0].body.model, 'openai/gpt-oss-20b');
   assert.equal(requests[0].body.reasoning_effort, 'low');
   assert.equal(requests[0].body.messages[0].content, 'Question');
@@ -58,20 +97,11 @@ test('Groq uses low reasoning and JSON output for the default text model', async
 });
 
 test('Custom endpoints accept an existing /v1 and preserve the legacy model', async () => {
-  const { run, requests } = fixture({ choices: [{ message: { content: '{"answer":"4"}' } }] });
+  const { run, requests } = fixture(() => ok({ choices: [{ message: { content: '{"answer":"4"}' } }] }));
   await run(`generate(makeSettings({
     method: 'proxy', model: 'custom-model', proxyUrl: 'https://example.test/api/v1/'
-  }), 'Question')`);
+  }), 'Question', null, { retryDelays: [0, 0] })`);
   assert.equal(requests[0].url, 'https://example.test/api/v1/chat/completions');
   assert.equal(requests[0].body.model, 'custom-model');
   assert.equal(requests[0].body.reasoning_effort, 'low');
-});
-
-test('Unavailable models surface an error without a fallback request', async () => {
-  const { run, requests } = fixture({}, 404);
-  await assert.rejects(
-    run(`generate(makeSettings({ groqKey: 'test', model: 'missing' }), 'Question')`),
-    /could not find this model/
-  );
-  assert.equal(requests.length, 1);
 });

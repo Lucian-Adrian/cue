@@ -32,6 +32,10 @@ chrome.action.onClicked.addListener(async tab => {
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!sender.tab?.id || sender.frameId !== 0) return;
+  if (msg.type === 'style') {
+    settings().then(c => reply({ cueStyle: c.cueStyle }), () => reply({ cueStyle: 'dot' }));
+    return true;
+  }
   if (msg.type === 'ask') {
     runAsk(msg).then(
       result => reply({ ok: true, ...result }),
@@ -53,7 +57,7 @@ async function capture(tab) {
 
 async function runAsk({ prompt, image, meta }) {
   const c = await settings();
-  const parsed = parseReply(await generate(c, prompt, image));
+  const parsed = parseReply(await generate(c, prompt, image, { fallback: true }));
   if (parsed.answer && meta?.q) {
     historyWrites = historyWrites.catch(() => {}).then(async () => {
       const { history = [] } = await chrome.storage.local.get('history');

@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
-- Retry one temporary connection or provider failure without switching models or sending study material to another service.
+- Changed the default keyboard shortcuts to a comfortable left-hand cluster: `Alt+Q` to get a cue, `Alt+W` (or `` ` `` / `"`) to show or hide cues, and `Esc` to clear.
+- Made subtle mode (`dot`, now default) and hidden mode (`peek`) much quieter: tiny 4px low-contrast dots without halos, plain faint inline dropdown hints without pills, a 5px corner loading speck instead of a toast pill, and page-luminance dark-mode detection.
+- Fixed Gemini 2.5 `thinkingBudget` support (avoiding HTTP 400 when selecting 2.5 models) and hardened transient 503/timeout recovery with spaced retries plus automatic same-provider Gemini overload fallback to `gemini-2.5-flash` during live quiz requests.
+- Refined the Settings page: recessed provider switcher, API key Show/Hide toggle, live shortcut display with a direct link to browser shortcut settings, unsaved-change badge, Enter-to-save form handling, and study history count with clear confirmation.
 
 ## 0.3.0
 

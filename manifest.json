@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cue: Moodle & Quiz Study Helper",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Review Moodle practice quizzes and any study page in Chrome or Brave. Get a cue on demand and export your review to Anki.",
   "homepage_url": "https://github.com/Lucian-Adrian/cue",
   "minimum_chrome_version": "116",
@@ -40,7 +40,8 @@
   "commands": {
     "_execute_action": {
       "suggested_key": {
-        "default": "Alt+Shift+Q"
+        "default": "Alt+Q",
+        "mac": "Alt+Q"
       }
     }
   },

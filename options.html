@@ -14,8 +14,11 @@
     <a href="https://lucian-adrian.github.io/cue/demo.html" target="_blank" rel="noreferrer">Practice quiz ↗</a>
   </header>
   <main>
-    <h1>Settings</h1>
-    <div class="panel">
+    <div class="title-row">
+      <h1>Settings</h1>
+      <span class="save-badge" id="save-badge" hidden>Unsaved</span>
+    </div>
+    <form class="panel" id="settings-form" novalidate>
       <fieldset id="settings" disabled>
         <fieldset>
           <legend>AI provider</legend>
@@ -26,14 +29,24 @@
           </div>
         </fieldset>
         <div class="field" id="g-groq">
-          <label for="groqKey">Groq API key</label>
-          <input id="groqKey" type="password" autocomplete="off" spellcheck="false">
-          <small><a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Get a Groq API key ↗</a></small>
+          <div class="label-row">
+            <label for="groqKey">Groq API key</label>
+            <a class="field-link" href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Get key ↗</a>
+          </div>
+          <div class="input-wrap">
+            <input id="groqKey" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…">
+            <button class="input-toggle" type="button" data-toggle="groqKey" aria-pressed="false" aria-label="Show Groq API key">Show</button>
+          </div>
         </div>
         <div class="field" id="g-gemini" hidden>
-          <label for="geminiKey">Gemini API key</label>
-          <input id="geminiKey" type="password" autocomplete="off" spellcheck="false">
-          <small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Get a Gemini API key ↗</a></small>
+          <div class="label-row">
+            <label for="geminiKey">Gemini API key</label>
+            <a class="field-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Get key ↗</a>
+          </div>
+          <div class="input-wrap">
+            <input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+            <button class="input-toggle" type="button" data-toggle="geminiKey" aria-pressed="false" aria-label="Show Gemini API key">Show</button>
+          </div>
         </div>
         <div id="g-proxy" hidden>
           <div class="field">
@@ -42,7 +55,10 @@
           </div>
           <div class="field">
             <label for="proxyKey">API key <span class="muted">(if required)</span></label>
-            <input id="proxyKey" type="password" autocomplete="off" spellcheck="false">
+            <div class="input-wrap">
+              <input id="proxyKey" type="password" autocomplete="off" spellcheck="false">
+              <button class="input-toggle" type="button" data-toggle="proxyKey" aria-pressed="false" aria-label="Show custom API key">Show</button>
+            </div>
           </div>
         </div>
         <div class="field">
@@ -66,32 +82,43 @@
           <div class="field">
             <label for="cueStyle">Answer display</label>
             <select id="cueStyle">
+              <option value="dot">Subtle marker (quiet)</option>
+              <option value="peek">Hidden until Alt+W</option>
               <option value="both">Marker and explanation</option>
-              <option value="dot">Marker</option>
-              <option value="whisper">Explanation</option>
-              <option value="peek">Reveal when ready</option>
+              <option value="whisper">Explanation only</option>
             </select>
           </div>
         </div>
         <div class="actions">
-          <button id="save" type="button">Save settings</button>
+          <button id="save" type="submit">Save settings</button>
           <button class="secondary" id="test" type="button">Test model</button>
         </div>
       </fieldset>
-      <div id="message" role="status"></div>
-    </div>
+      <div id="message" role="status" aria-live="polite"></div>
+    </form>
     <div class="study-tools">
       <section aria-labelledby="shortcuts-title">
-        <h2 id="shortcuts-title">Shortcuts</h2>
+        <div class="section-head">
+          <h2 id="shortcuts-title">Shortcuts</h2>
+          <button class="text-button" id="open-shortcuts" type="button">Change shortcut</button>
+        </div>
         <div class="shortcuts">
-          <span><kbd>Alt+Shift+Q</kbd> Get a cue</span>
-          <span><kbd>&quot;</kbd> Show or hide</span>
+          <span><kbd id="trigger-key">Alt+Q</kbd> Get a cue</span>
+          <span><kbd>Alt+W</kbd> Show or hide</span>
           <span><kbd>Esc</kbd> Clear</span>
         </div>
       </section>
-      <section class="actions" aria-labelledby="history-title">
-        <h2 id="history-title">Study history</h2>
-        <button class="secondary" id="export" type="button">Export to Anki</button>
+      <section aria-labelledby="history-title">
+        <div class="section-head">
+          <div>
+            <h2 id="history-title">Study history</h2>
+            <p class="muted count" id="history-count">No saved cues yet</p>
+          </div>
+          <div class="actions">
+            <button class="text-button muted-action" id="clear-history" type="button" hidden>Clear</button>
+            <button class="secondary" id="export" type="button" disabled>Export to Anki</button>
+          </div>
+        </div>
       </section>
     </div>
   </main>

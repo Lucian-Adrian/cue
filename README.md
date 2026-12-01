@@ -12,7 +12,7 @@ Cue helps you check your work on Moodle practice quizzes and study pages. Try a 
 2. Open `chrome://extensions` or `brave://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. In **Cue Settings**, choose a provider, enter your key if required, and click **Test model**, then **Save settings**.
-5. Open the [practice quiz](https://lucian-adrian.github.io/cue/demo.html) and click Cue in the toolbar or press <kbd>Alt+Shift+Q</kbd>.
+5. Open the [practice quiz](https://lucian-adrian.github.io/cue/demo.html) and click Cue in the toolbar or press <kbd>Alt+Q</kbd>.
 
 ## Choose a provider
 
@@ -22,7 +22,7 @@ Cue helps you check your work on Moodle practice quizzes and study pages. Try a 
 | Gemini | Get a [Google AI Studio key](https://aistudio.google.com/apikey). Cue defaults to `gemini-4-hydrogen` with **Low** thinking. Model access depends on your key. Use **Load models** to see your catalog. |
 | Custom | Enter the base URL for CLIProxyAPI, Ollama, or an OpenAI-compatible endpoint. Add its client key if required. Use **Load models** to find a model ID, then test your selection. |
 
-Cue supports Moodle multiple choice, multiple answers, and dropdowns. Highlight a question on any normal web page to review just that selection. Choose **Reveal when ready** in Settings to hide the next cue until you press <kbd>"</kbd>. Press <kbd>Esc</kbd> to clear it. **Export to Anki** in Settings downloads your recent study cues as a two-column TSV.
+Cue supports Moodle multiple choice, multiple answers, and dropdowns. Highlight a question on any normal web page to review just that selection. Choose **Reveal when ready** in Settings to hide the next cue until you press <kbd>Alt+W</kbd> (or <kbd>&quot;</kbd>). Press <kbd>Esc</kbd> to clear it. **Export to Anki** in Settings downloads your recent study cues as a two-column TSV.
 
 ## Privacy
 
