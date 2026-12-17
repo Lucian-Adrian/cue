@@ -87,6 +87,20 @@ test('Unavailable models (404) surface an error without a fallback request', asy
   assert.equal(requests.length, 1);
 });
 
+test('Gemini authentication and access errors skip retries and fallback', async () => {
+  for (const [status, message] of [
+    [401, /rejected the API key/],
+    [403, /denied access/]
+  ]) {
+    const { run, requests } = fixture(() => fail(status));
+    await assert.rejects(
+      run(`generate(makeSettings({ method: 'gemini', geminiKey: 'test' }), 'Question', null, { fallback: true, retryDelays: [0, 0] })`),
+      message
+    );
+    assert.equal(requests.length, 1, `HTTP ${status} should make only one request`);
+  }
+});
+
 test('Groq uses low reasoning and JSON output for the default text model', async () => {
   const { run, requests } = fixture(() => ok({ choices: [{ message: { content: '{"answer":"4"}' } }] }));
   await run(`generate(makeSettings({ groqKey: 'test' }), 'Question', 'data:image/jpeg;base64,eA==', { retryDelays: [0, 0] })`);
