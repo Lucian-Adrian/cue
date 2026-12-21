@@ -27,6 +27,37 @@ function fail(status) {
   return { ok: false, status, json: async () => ({}) };
 }
 
+test('Study cues accept JSON wrapped in model commentary', () => {
+  const { run } = fixture(() => assert.fail('Parsing should not request a provider'));
+  const text = 'Here is the cue:\n```json\n{"answer":"11","why":"Prime","ids":[2],"dropdowns":["404"],"answers":[{"q":1,"answer":"Na","why":"Sodium"}]}\n```';
+  const reply = run(`parseReply(${JSON.stringify(text)})`);
+  assert.deepEqual(JSON.parse(JSON.stringify(reply)), {
+    answer: '11', why: 'Prime', ids: [2], dropdowns: ['404'],
+    answers: [{ q: 1, answer: 'Na', why: 'Sodium' }]
+  });
+});
+
+test('Study cues discard invalid optional fields and answer entries', () => {
+  const { run } = fixture(() => assert.fail('Parsing should not request a provider'));
+  const text = JSON.stringify({
+    answer: '11', why: null, ids: [2, '3', 1.5, null],
+    dropdowns: ['404', 404, null],
+    answers: [null, { q: '1', answer: 'Na' }, { q: 2, answer: 17 }, { q: 3, answer: 'Na', why: false }]
+  });
+  const reply = run(`parseReply(${JSON.stringify(text)})`);
+  assert.deepEqual(JSON.parse(JSON.stringify(reply)), {
+    answer: '11', why: '', ids: [2], dropdowns: ['404', '', ''],
+    answers: [{ q: 3, answer: 'Na', why: '' }]
+  });
+});
+
+test('Study cues reject missing JSON, malformed JSON, and non-string answers', () => {
+  const { run } = fixture(() => assert.fail('Parsing should not request a provider'));
+  for (const text of ['No cue available', '{', '{"answer":}', '{}', '{"answer":17}', '{"answer":null}']) {
+    assert.throws(() => run(`parseReply(${JSON.stringify(text)})`), undefined, text);
+  }
+});
+
 test('Gemini sends Hydrogen and low thinking, and skips thought parts', async () => {
   const { run, requests } = fixture(() => ok({ candidates: [{ content: { parts: [
     { text: 'private thought', thought: true }, { text: '{"answer":"4"}' }
