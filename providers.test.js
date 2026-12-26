@@ -141,6 +141,14 @@ test('Groq uses low reasoning and JSON output for the default text model', async
   assert.equal(requests[0].body.response_format.type, 'json_object');
 });
 
+test('Groq text-only models omit image content', async () => {
+  const { run, requests } = fixture(() => ok({ choices: [{ message: { content: '{"answer":"4"}' } }] }));
+  await run(`generate(makeSettings({
+    groqKey: 'test', models: { groq: 'openai/gpt-oss-20b' }
+  }), 'Question', 'data:image/jpeg;base64,eA==', { retryDelays: [0, 0] })`);
+  assert.equal(requests[0].body.messages[0].content, 'Question');
+});
+
 test('Custom endpoints accept an existing /v1 and preserve the legacy model', async () => {
   const { run, requests } = fixture(() => ok({ choices: [{ message: { content: '{"answer":"4"}' } }] }));
   await run(`generate(makeSettings({
