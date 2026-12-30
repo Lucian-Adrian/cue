@@ -75,6 +75,17 @@ test('Gemini 2.5 uses thinkingBudget instead of thinkingLevel', async () => {
   assert.deepEqual(requests[0].body.generationConfig.thinkingConfig, { thinkingBudget: 1024 });
 });
 
+test('Gemini model discovery keeps only generative models and removes the models prefix', async () => {
+  const { run, requests } = fixture(() => ok({ models: [
+    { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
+    { name: 'models/text-embedding-004', supportedGenerationMethods: ['embedContent'] },
+    { name: 'models/gemini-2.0-flash', supportedGenerationMethods: ['generateContent'] }
+  ] }));
+  const ids = await run(`listModels(makeSettings({ method: 'gemini', geminiKey: 'test' }))`);
+  assert.equal(requests[0].url, 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000');
+  assert.deepEqual(Array.from(ids), ['gemini-2.0-flash', 'gemini-2.5-flash']);
+});
+
 test('Gemini retries a timed-out completion with the same model', async () => {
   const { run, requests } = fixture((_, n) => {
     if (n === 1) throw new DOMException('Timed out', 'TimeoutError');
